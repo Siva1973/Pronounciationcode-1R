@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kids Pronunciation Practice</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background-color: transparent;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 35px;
+            border: 6px solid #FF9F1C;
+            box-shadow: 0 12px 0 #CBF3F0;
+            text-align: center;
+            max-width: 650px;
+            width: 90%;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            color: #FF6B6B;
+            font-size: 28px;
+            margin-bottom: 15px;
+        }
+
+        #text-box {
+            font-size: 26px;
+            line-height: 1.8;
+            color: #2B2D42;
+            padding: 20px;
+            border-radius: 20px;
+            background: #F8F9FA;
+            margin-bottom: 25px;
+        }
+
+        /* The word highlight style */
+        .word {
+            display: inline-block;
+            padding: 0 5px;
+            border-radius: 10px;
+            transition: all 0.1s ease;
+        }
+
+        .active {
+            background-color: #7209B7;
+            color: white !important;
+            transform: scale(1.15);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .play-btn {
+            background-color: #4CC9F0;
+            color: white;
+            border: none;
+            padding: 15px 45px;
+            font-size: 22px;
+            font-family: 'Fredoka One', cursive;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #4361EE;
+        }
+
+        .play-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #4361EE;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Read Along Adventure! 📖</h1>
+    <div id="text-box"></div>
+    <button class="play-btn" onclick="startReading()">▶ START READING</button>
+</div>
+
+<script>
+    const myParagraph = "Leo the Lion lived in a big green jungle. He was very strong and very kind. One day, Leo found a little bird with a broken wing. He helped the bird find its nest in the tall tree. The bird sang a happy song to say thank you. Leo smiled because helping friends is the best feeling!";
+
+    const textBox = document.getElementById('text-box');
+    const words = myParagraph.split(" ");
+    
+    // Create spans for every word
+    textBox.innerHTML = words.map((word, index) => 
+        `<span class="word" id="word-${index}">${word}</span>`
+    ).join(" ");
+
+    function startReading() {
+        // Stop any current speech
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(myParagraph);
+        
+        // Settings for kids
+        utterance.rate = 0.75; // Slower speed
+        utterance.pitch = 1.2; // Friendly pitch
+        utterance.lang = 'en-US';
+
+        // ACCURATE HIGHLIGHTING LOGIC
+        utterance.onboundary = function(event) {
+            if (event.name === 'word') {
+                // Calculate which word we are currently on
+                const charIndex = event.charIndex;
+                const textUpToChar = myParagraph.substring(0, charIndex);
+                const wordIndex = textUpToChar.split(" ").length - 1;
+
+                // Remove highlight from all words
+                document.querySelectorAll('.word').forEach(el => el.classList.remove('active'));
+
+                // Highlight the specific word
+                const currentWord = document.getElementById(`word-${wordIndex}`);
+                if (currentWord) {
+                    currentWord.classList.add('active');
+                }
+            }
+        };
+
+        // Remove highlight when finished
+        utterance.onend = function() {
+            document.querySelectorAll('.word').forEach(el => el.classList.remove('active'));
+        };
+
+        window.speechSynthesis.speak(utterance);
+    }
+</script>
+
+</body>
+</html>
